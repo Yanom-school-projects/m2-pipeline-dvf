@@ -1,0 +1,5 @@
+kfp==2.18.0
+mlflow==3.18.0
+scikit-learn
+pandas
+scipy

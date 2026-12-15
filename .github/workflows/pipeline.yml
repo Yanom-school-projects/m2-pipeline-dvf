@@ -1,0 +1,41 @@
+name: pipeline-dvf
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      nouveau:
+        description: "Fichier du nouveau lot"
+        default: "data/dvf_nievre_2026_s1.csv"
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+      - name: Installer l'environnement
+        run: pip install -r requirements-ci.txt
+      - name: Compiler le pipeline
+        run: python pipeline_maj.py --compiler-seulement
+      - name: Exécuter le pipeline
+        env:
+          NOUVEAU: ${{ inputs.nouveau || 'data/dvf_nievre_2026_s1.csv' }}
+        run: python pipeline_maj.py --nouveau "$NOUVEAU" --version-code "$GITHUB_SHA"
+      - name: Sauvegarder les artefacts
+        uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: artefacts-pipeline
+          path: |
+            pipeline_maj.yaml
+            resultat_pipeline.json
