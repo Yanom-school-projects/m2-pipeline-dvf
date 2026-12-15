@@ -1,0 +1,12 @@
+# Sorties régénérées à chaque exécution
+sorties_kfp/
+mlruns/
+mlartifacts/
+__pycache__/
+.ipynb_checkpoints/
+resultat_pipeline.json
+
+# Locaux ou secrets : jamais dans Git
+mlflow.db
+.env
+*.key
